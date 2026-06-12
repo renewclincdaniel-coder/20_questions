@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>真美學 Top 20 民眾困擾搜尋需求儀表板</title>
+<meta name="description" content="以 Google Ads 與 Google Trends 資料，分析民眾對醫美相關問題的搜尋需求：月需求量、解決意圖量、熱度趨勢。">
+<style>
+:root{
+  --bg:#f7f8fa; --card:#ffffff; --ink:#1f2733; --muted:#6b7686;
+  --brand:#0e7c86; --brand-soft:#e3f2f3; --accent:#c98a3d;
+  --up:#1a9e5c; --up-bg:#e6f6ee; --down:#c25555; --down-bg:#faeaea; --flat:#8a93a2; --flat-bg:#eef0f3;
+  --high:#0e7c86; --high-bg:#e3f2f3; --med:#9a7b2d; --med-bg:#f7f0dd;
+  --bar-demand:#9fd3d8; --bar-intent:#0e7c86;
+  --border:#e5e9ef; --shadow:0 1px 3px rgba(20,30,45,.06),0 6px 20px rgba(20,30,45,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+a{color:var(--brand)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:54px;overflow-x:auto;white-space:nowrap}
+nav .logo{font-weight:700;color:var(--brand);flex-shrink:0}
+nav a{color:var(--muted);text-decoration:none;font-size:.92rem;flex-shrink:0}
+nav a:hover{color:var(--brand)}
+
+/* hero */
+header{background:linear-gradient(160deg,#0e7c86 0%,#15616d 60%,#1d4e5f 100%);color:#fff;padding:56px 0 48px}
+header h1{font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:700;letter-spacing:.02em}
+header p.sub{margin-top:12px;max-width:760px;color:#d7eef0;font-size:1.02rem}
+header .meta{margin-top:18px;font-size:.85rem;color:#a8d3d8}
+
+/* sections */
+section{padding:48px 0 8px}
+h2{font-size:1.45rem;font-weight:700;margin-bottom:6px}
+h2 .num{color:var(--accent);margin-right:8px}
+p.lead{color:var(--muted);margin-bottom:24px;max-width:820px}
+
+/* metric cards */
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:8px}
+.mcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:var(--shadow)}
+.mcard .icon{font-size:1.6rem}
+.mcard h3{margin:8px 0 4px;font-size:1.08rem;color:var(--brand)}
+.mcard .q{font-size:.88rem;color:var(--accent);font-weight:600;margin-bottom:6px}
+.mcard p{font-size:.92rem;color:var(--muted)}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:20px 0 6px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.kpi .v{font-size:1.55rem;font-weight:700;color:var(--brand)}
+.kpi .l{font-size:.82rem;color:var(--muted)}
+
+/* table */
+.tablebox{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:10px}
+.tablescroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:880px}
+th,td{padding:10px 12px;text-align:left;font-size:.9rem;border-bottom:1px solid var(--border);vertical-align:middle}
+th{background:#fafbfc;color:var(--muted);font-size:.8rem;font-weight:600;cursor:pointer;user-select:none;white-space:nowrap;position:sticky;top:0}
+th:hover{color:var(--brand)}
+th .arrow{font-size:.7rem;margin-left:2px}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f4f9f9}
+td.rank{font-weight:700;color:var(--accent);width:48px}
+td.theme{font-weight:600;min-width:200px}
+td.theme .kw{display:block;font-weight:400;font-size:.78rem;color:var(--muted)}
+.barcell{min-width:170px}
+.barbg{background:#eef1f4;border-radius:5px;height:10px;overflow:hidden;margin-top:4px}
+.barfill{height:100%;border-radius:5px}
+.barfill.demand{background:linear-gradient(90deg,var(--bar-demand),var(--bar-intent))}
+.barfill.intent{background:var(--bar-intent)}
+.num-val{font-variant-numeric:tabular-nums;font-weight:600}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.badge.up{color:var(--up);background:var(--up-bg)}
+.badge.down{color:var(--down);background:var(--down-bg)}
+.badge.flat{color:var(--flat);background:var(--flat-bg)}
+.badge.high{color:var(--high);background:var(--high-bg)}
+.badge.medium{color:var(--med);background:var(--med-bg)}
+.share{font-size:.85rem;font-variant-numeric:tabular-nums}
+.share.s-hi{color:var(--up);font-weight:700}
+.share.s-mid{color:var(--accent);font-weight:600}
+.share.s-lo{color:var(--muted)}
+.tablenote{font-size:.82rem;color:var(--muted);padding:12px 16px;background:#fafbfc;border-top:1px solid var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:.82rem;color:var(--muted);margin:10px 2px 0}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend .lg-demand::before{background:var(--bar-demand)}
+.legend .lg-intent::before{background:var(--bar-intent)}
+
+/* scenario grid */
+.quad{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.qcard{background:var(--card);border:1px solid var(--border);border-left:5px solid var(--brand);border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+.qcard h3{font-size:1rem;margin-bottom:6px}
+.qcard .tag{font-size:.78rem;color:var(--accent);font-weight:700}
+.qcard p{font-size:.88rem;color:var(--muted)}
+.qcard ul{margin:8px 0 0 18px;font-size:.88rem;color:var(--ink)}
+.qcard .ex{font-size:.8rem;color:var(--brand);margin-top:8px}
+
+/* interpret table */
+.interp{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border)}
+.interp th,.interp td{padding:12px 16px;font-size:.9rem;border-bottom:1px solid var(--border);text-align:left}
+.interp th{background:#fafbfc;color:var(--muted);font-size:.8rem;cursor:default}
+.interp tr:last-child td{border-bottom:none}
+.interp td:first-child{font-weight:700;white-space:nowrap}
+
+/* details accordions */
+details{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+details summary{padding:16px 20px;font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"＋";margin-left:auto;color:var(--brand);font-weight:700}
+details[open] summary::after{content:"－"}
+details .body{padding:0 20px 20px;font-size:.92rem;color:#3a4452}
+details .body p{margin-bottom:10px}
+details .body ul,details .body ol{margin:0 0 10px 20px}
+details .body code{background:#f0f3f6;padding:1px 6px;border-radius:4px;font-size:.85em}
+.callout{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:8px;padding:12px 16px;font-size:.9rem;margin:10px 0}
+.callout.warn{background:#fdf3e7;border-left-color:var(--accent)}
+
+/* caveats */
+.donts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.dont{background:var(--card);border:1px solid var(--border);border-top:4px solid var(--down);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow)}
+.dont h3{font-size:.98rem;color:var(--down);margin-bottom:6px}
+.dont p{font-size:.88rem;color:var(--muted)}
+
+/* report */
+.repgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.repcard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+.repcard h3{font-size:1rem;color:var(--brand);margin-bottom:10px}
+.repcard ul{margin-left:18px;font-size:.88rem;color:#3a4452}
+.repcard li{margin-bottom:5px}
+.repcard code{background:#f0f3f6;padding:1px 6px;border-radius:4px;font-size:.82em}
+
+footer{margin-top:56px;padding:28px 0;border-top:1px solid var(--border);color:var(--muted);font-size:.84rem;text-align:center}
+@media (max-width:640px){ section{padding:36px 0 4px} header{padding:40px 0 36px} }
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <span class="logo">Top 20 搜尋需求儀表板</span>
+  <a href="#ranking">排行榜</a>
+  <a href="#metrics">三大指標</a>
+  <a href="#howto">怎麼解讀</a>
+  <a href="#caveats">常見誤讀</a>
+  <a href="#report">執行報告</a>
+</div></nav>
+
+<header><div class="wrap">
+  <h1>真美學官網｜Top 20 民眾困擾搜尋需求儀表板</h1>
+  <p class="sub">本儀表板不是估算「實際有多少人做醫美」，而是衡量「民眾用搜尋行為表達出來的內容需求與解決需求」——幫助判斷社群內容、SEO 文章與 FAQ 應該先做什麼。</p>
+  <div class="meta">資料來源：Google Ads Keyword Ideas ＋ Google Trends（近 12 個月）｜建立日期：2026-06-12</div>
+</div></header>
+
+<!-- 三大指標 -->
+<section id="metrics"><div class="wrap">
+  <h2><span class="num">01</span>三個核心指標，一眼看懂</h2>
+  <p class="lead">每個指標回答一個不同的問題，三者一起看才能決定內容策略。</p>
+  <div class="cards3">
+    <div class="mcard"><div class="icon">📊</div><h3>月需求量</h3>
+      <div class="q">這個問題大概有多少搜尋需求？</div>
+      <p>同一問題主題底下所有相關關鍵字（例如「法令紋」「法令紋改善」「法令紋費用」）的 Google Ads 平均月搜尋量加總。代表市場對這個問題的「搜尋聲量」。</p></div>
+    <div class="mcard"><div class="icon">🎯</div><h3>解決意圖量</h3>
+      <div class="q">有多少人已經在找解法、價格或經驗？</div>
+      <p>月需求量中，含有「改善、費用、效果、後遺症、Dcard、推薦」等解決型語意的搜尋量。代表民眾對這個問題的「想解決程度」，比總量更接近轉換價值。</p></div>
+    <div class="mcard"><div class="icon">📈</div><h3>Trends Slope</h3>
+      <div class="q">近 12 個月熱度是升、降，還是持平？</div>
+      <p>Google Trends 近 12 個月「最後一期熱度 − 第一期熱度」。正數＝熱度上升、負數＝下降、接近 0＝持平。只看方向，不代表搜尋量大小。</p></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="v">26</div><div class="l">分析的問題主題數</div></div>
+    <div class="kpi"><div class="v">20</div><div class="l">最終排名主題</div></div>
+    <div class="kpi"><div class="v" id="kpi-demand">—</div><div class="l">Top 20 月需求量總和</div></div>
+    <div class="kpi"><div class="v" id="kpi-intent">—</div><div class="l">Top 20 解決意圖量總和</div></div>
+    <div class="kpi"><div class="v" id="kpi-rising">—</div><div class="l">近 12 個月熱度上升主題</div></div>
+  </div>
+</div></section>
+
+<!-- 排行榜 -->
+<section id="ranking"><div class="wrap">
+  <h2><span class="num">02</span>Top 20 問題主題排行榜</h2>
+  <p class="lead">點擊欄位標題可以重新排序。長條圖以 Top 1 的月需求量（57,280）為基準。</p>
+  <div class="tablebox"><div class="tablescroll">
+    <table id="ranktable">
+      <thead><tr>
+        <th data-k="rank">排名 <span class="arrow"></span></th>
+        <th data-k="theme">問題主題 <span class="arrow"></span></th>
+        <th data-k="demand">月需求量 <span class="arrow"></span></th>
+        <th data-k="intent">解決意圖量 <span class="arrow"></span></th>
+        <th data-k="share">意圖占比 <span class="arrow"></span></th>
+        <th data-k="slope">近 12 個月熱度 <span class="arrow"></span></th>
+        <th data-k="quality">資料品質 <span class="arrow"></span></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="tablenote">「意圖占比」＝解決意圖量 ÷ 月需求量。熱度欄位為 Google Trends slope（最後一期 − 第一期），括號內為代表追蹤關鍵字。</div>
+  </div>
+  <div class="legend"><span class="lg-demand">月需求量（總搜尋聲量）</span><span class="lg-intent">解決意圖量（已在找解法）</span></div>
+</div></section>
+
+<!-- 怎麼解讀 -->
+<section id="howto"><div class="wrap">
+  <h2><span class="num">03</span>四種情境，決定內容怎麼做</h2>
+  <p class="lead">三個指標一起看，每個主題會落在以下四種情境之一。</p>
+  <div class="quad">
+    <div class="qcard"><div class="tag">情境 A</div><h3>需求量高 ＋ 解決意圖高</h3>
+      <p>最優先主題：很多人在搜尋，而且已經在找解法與價格。</p>
+      <ul><li>療程比較、費用拆解</li><li>FAQ、案例前後邏輯</li><li>引導預約評估</li></ul>
+      <div class="ex">例：音波/電波拉提選擇、法令紋</div></div>
+    <div class="qcard"><div class="tag">情境 B</div><h3>需求量高 ＋ 解決意圖低</h3>
+      <p>很多人在搜尋，但還沒準備決策——先教育，不要過早硬推療程。</p>
+      <ul><li>教育型貼文、誤解澄清</li><li>症狀自測</li></ul>
+      <div class="ex">例：微整過度/饅化、眼尾下垂/三角眼</div></div>
+    <div class="qcard"><div class="tag">情境 C</div><h3>需求量低 ＋ 解決意圖高</h3>
+      <p>聲量不大，但來的人很接近決策——FAQ 價值高。</p>
+      <ul><li>價格、維持期、恢復期說明</li><li>醫師評估標準、諮詢前準備</li></ul>
+      <div class="ex">例：維持多久/效果持久度、埋線/線雕</div></div>
+    <div class="qcard"><div class="tag">情境 D</div><h3>需求量低 ＋ Slope 高</h3>
+      <p>可能是新興或短期升溫題，需要謹慎驗證。</p>
+      <ul><li>小規模社群測試</li><li>先別投入大量 SEO 長文</li><li>補 Search Console / 社群語料驗證</li></ul>
+      <div class="ex">例：臉部鬆弛（slope +83 但月需求僅 1,460）</div></div>
+  </div>
+
+  <h2 style="margin-top:40px"><span class="num">04</span>解決意圖占比怎麼看</h2>
+  <p class="lead">占比 = 解決意圖搜尋量 ÷ 總搜尋量。占比越高，越接近「成交前問題」。</p>
+  <table class="interp">
+    <thead><tr><th>占比</th><th>解讀</th></tr></thead>
+    <tbody>
+      <tr><td>高於 50%</td><td>很多人已經在找解法、價格、效果，<strong>轉換價值高</strong></td></tr>
+      <tr><td>20% – 50%</td><td>有明確解決需求，適合做<strong>教育 + FAQ</strong></td></tr>
+      <tr><td>低於 20%</td><td>偏認知型或泛流量，需要<strong>先教育再轉換</strong></td></tr>
+      <tr><td>接近 0</td><td>目前資料缺少解決型長尾，需<strong>補資料或改內容策略</strong></td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:40px"><span class="num">05</span>指標詳解（點開看計算方式與例子）</h2>
+  <details>
+    <summary>📊 月需求量：怎麼算的？</summary>
+    <div class="body">
+      <p>月需求量不是只看單一關鍵字，而是把同一問題主題底下的相關詞一起聚合。例如「法令紋深/鼻唇溝老化」包含：法令紋、法令紋改善、改善法令紋、法令紋醫美、法令紋消除、法令紋費用。</p>
+      <p>計算方式：<code>月需求量 = max(本地候選池聚合月搜尋量, Google Ads 長尾拓展去重後聚合月搜尋量)</code></p>
+      <p>取兩者較高值的原因：本地候選池（官網文章與既有標籤）已涵蓋高量核心詞，Google Ads 長尾拓展則能補出「費用、Dcard、效果、後遺症」等中長尾詞。只看其中一邊都會低估。</p>
+      <div class="callout">例：Top 1「音波/電波拉提選擇」——本地候選池 36,680、長尾拓展 57,280，最終月需求量取 <strong>57,280</strong>。</div>
+    </div>
+  </details>
+  <details>
+    <summary>🎯 解決意圖量：哪些詞算「想解決」？</summary>
+    <div class="body">
+      <p>含有以下語意的關鍵字會標為解決意圖：</p>
+      <ul>
+        <li>改善、消除、怎麼辦、如何</li>
+        <li>醫美、手術、拉提、提眉、埋線、拉皮</li>
+        <li>費用、價格、價錢、CP值</li>
+        <li>效果、維持多久、有效嗎</li>
+        <li>恢復期、後遺症、副作用、失敗、疤痕</li>
+        <li>Dcard、PTT、推薦、心得、後悔</li>
+      </ul>
+      <p>這些詞代表民眾已經從「我有這個問題」前進到「我要找方法、比較方法、確認風險或準備詢價」。</p>
+      <p>計算方式同樣取兩個資料來源的較高值：<code>解決意圖量 = max(本地候選池解決意圖量, 長尾拓展解決意圖量)</code></p>
+      <div class="callout">例：「法令紋深/鼻唇溝老化」的代表解決意圖詞包括「法令紋改善」「消除法令紋」「法令紋醫美費用」——代表它不只搜尋量高，而且大量使用者正在找改善與費用資訊，同時適合 SEO、社群教育與諮詢導流。</div>
+    </div>
+  </details>
+  <details>
+    <summary>📈 Trends Slope：方向指標的能與不能</summary>
+    <div class="body">
+      <p>計算方式：<code>trend_slope = 近 12 個月最後一期熱度 − 第一期熱度</code></p>
+      <p>它<strong>可以</strong>回答：「最近 12 個月，這個主題的熱度方向大概是升、降、還是持平？」</p>
+      <p>它<strong>不能</strong>回答：「這個主題每個月平均成長多少搜尋量？」也不能換算成搜尋人數（它不是統計學上的迴歸斜率）。</p>
+      <p><strong>Google Trends 數值是相對熱度，不是搜尋量</strong>：100 = 期間內最高熱度點、50 = 約最高點的一半、0 = 資料不足或極低（不代表沒人搜尋）。Trends 與 Ads 搜尋量不能相加也不能互相換算。</p>
+      <div class="callout warn">特別注意「低平均熱度但 slope 很高」的主題（如 trend_avg 3.45、slope +83）：可能是真的升溫，也可能只是短期事件或 Trends 對小量詞抽樣不穩。必須搭配月需求量與解決意圖量一起判斷。</div>
+    </div>
+  </details>
+  <details>
+    <summary>🧭 實務應用：社群選題、SEO、FAQ 各看什麼？</summary>
+    <div class="body">
+      <p><strong>社群選題</strong>：看「月需求量 + 解決意圖量 + 內容可講性」。第一波最適合的題目：民眾容易自我辨識、有明確誤解可澄清、可自然導向四大療程評估、不需一開始就談手術或價格。</p>
+      <p><strong>SEO 文章</strong>：看「月需求量 + 代表關鍵字 + 長尾問題量」。適合長文的主題：音波/電波/埋線/拉皮怎麼選、法令紋改善、雙下巴與下顎線、頸紋改善、提眉/眉下切比較。</p>
+      <p><strong>成交前 FAQ</strong>：看「解決意圖量 + 費用/維持/恢復/風險詞」。即使月需求量不高也要補：費用、維持多久、恢復期、疤痕、自然度、後遺症、失敗風險。</p>
+      <p><strong>若要提高準確度，建議補四種資料</strong>：</p>
+      <ol>
+        <li>Google Search Console：驗證官網實際曝光、點擊、CTR、排名頁</li>
+        <li>Dcard / PTT / Threads / IG 語料：補搜尋資料看不到的情緒、疑慮與口語問法</li>
+        <li>Google Ads 專有療程長尾：補「訂書針提眉費用」「8字埋線副作用」等低量高轉換詞</li>
+        <li>客服 / 諮詢紀錄：驗證搜尋需求是否真的轉成預約與成交問題</li>
+      </ol>
+    </div>
+  </details>
+</div></section>
+
+<!-- 常見誤讀 -->
+<section id="caveats"><div class="wrap">
+  <h2><span class="num">06</span>四個常見誤讀，請避免</h2>
+  <p class="lead">這些數字很有用，但用錯方式解讀會做出錯誤決策。</p>
+  <div class="donts">
+    <div class="dont"><h3>❌ 把月需求量當實際人數</h3><p>月需求量是關鍵字搜尋量聚合，不是獨立使用者數。同一個人可能同時搜尋「音波拉提」「音波拉提費用」「音波拉提 dcard」，會被算成多個搜尋需求。</p></div>
+    <div class="dont"><h3>❌ 把各主題加總當市場規模</h3><p>主題之間會互相重疊（同一人可能同時搜「法令紋」「蘋果肌下垂」「音波拉提」）。加總適合看「內容機會量」，不適合當「市場總人口」。</p></div>
+    <div class="dont"><h3>❌ 只看 Slope 決定做不做</h3><p>Slope 只代表熱度方向，不代表量。Slope 下降但月需求量大的主題（如音波/電波拉提）仍然值得做；Slope 上升但量很小的主題應先小規模測試。</p></div>
+    <div class="dont"><h3>❌ 把 Trends 0 當成沒需求</h3><p>Google Trends 對小量詞、長尾詞、專有療程詞常常資料不足。這時應優先看 Google Ads 搜尋量、Search Console、社群語料與客服問題。</p></div>
+  </div>
+</div></section>
+
+<!-- 執行報告 -->
+<section id="report"><div class="wrap">
+  <h2><span class="num">07</span>Step 1–4 執行報告摘要</h2>
+  <p class="lead">本儀表板資料來自四個分析步驟的產出（2026-06-12 執行）。</p>
+  <div class="repgrid">
+    <div class="repcard"><h3>📦 各步驟產出</h3>
+      <ul>
+        <li><strong>Step 1</strong>：旗艦療程 × 問題對應表 <code>flagship_treatment_problem_map.csv</code></li>
+        <li><strong>Step 2</strong>：問題主題清理與本地排序（候選池、Ads 種子、Trends 種子）</li>
+        <li><strong>Step 3</strong>：Google Ads 長尾拓展與排序 <code>problem_theme_longtail_ranked.csv</code></li>
+        <li><strong>Step 4</strong>：Google Trends 證據 <code>problem_theme_trends_evidence.csv</code></li>
+        <li><strong>整合</strong>：<code>problem_theme_step1_4_integrated.csv</code></li>
+      </ul>
+    </div>
+    <div class="repcard"><h3>🔢 執行數量</h3>
+      <ul>
+        <li>問題主題：<strong>26</strong> 個</li>
+        <li>資料品質 高 / 中 / 低：<strong>10 / 13 / 3</strong></li>
+        <li>Google Ads 長尾主題：<strong>26</strong> 個</li>
+        <li>Trends 證據列數：<strong>34</strong> 列</li>
+      </ul>
+    </div>
+    <div class="repcard"><h3>⚠️ 資料限制備註</h3>
+      <ul>
+        <li>Google Ads 有一個種子詞回傳錯誤：<code>8字線雕</code>；改以「埋線拉提」「線雕拉提」提供證據。</li>
+        <li>極長尾決策詞（如「拉皮疤痕」「音波無效」「埋線拉提恢復期」）在 Trends 資料稀疏，以 Google Ads 搜尋量為主要證據。</li>
+        <li>相關查詢已過濾常見非醫療雜訊：食物、皮拉提斯、面相、名人、美妝產品與不相關身體部位。</li>
+        <li>Step 1–4 已完成；Step 5 可進行最終 Top 20 排名與社群內容參考報告。</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  真美學官網統計｜Top 20 民眾困擾搜尋需求分析｜資料截至 2026-06-12<br>
+  一句話總結：<strong>月需求量看「題目有多大」，解決意圖量看「民眾有多想解決」，Trends Slope 看「最近熱度方向」</strong>——三者一起看，才能決定內容先寫什麼、怎麼寫、導向哪個療程評估。
+</div></footer>
+
+<script>
+const DATA=[
+ {rank:1, theme:"音波/電波拉提選擇", demand:57280, intent:18860, kw:"音波拉提", slope:-17, quality:"high"},
+ {rank:2, theme:"法令紋深/鼻唇溝老化", demand:33700, intent:11480, kw:"法令紋", slope:-3, quality:"high"},
+ {rank:3, theme:"雙下巴/下顎線模糊/輪廓線", demand:15500, intent:1350, kw:"雙下巴", slope:-7, quality:"high"},
+ {rank:4, theme:"淚溝/眼袋/黑眼圈疲態", demand:12470, intent:1950, kw:"淚溝", slope:-14, quality:"high"},
+ {rank:5, theme:"頸紋/頸部鬆弛/天鵝頸", demand:10060, intent:2690, kw:"頸紋", slope:-28, quality:"high"},
+ {rank:6, theme:"魚尾紋/眼周細紋", demand:7390, intent:1660, kw:"魚尾紋", slope:44, quality:"high"},
+ {rank:7, theme:"木偶紋/嘴角下垂", demand:7030, intent:990, kw:"木偶紋", slope:43, quality:"high"},
+ {rank:8, theme:"抬頭紋/額頭皺紋", demand:6740, intent:2300, kw:"抬頭紋", slope:-8, quality:"high"},
+ {rank:9, theme:"蘋果肌下垂/中臉凹陷", demand:6560, intent:1060, kw:"蘋果肌", slope:-11, quality:"high"},
+ {rank:10, theme:"下巴後縮/骨架支撐不足", demand:5480, intent:690, kw:"下巴後縮", slope:40, quality:"high"},
+ {rank:11, theme:"微整過度/饅化/填充後更垂", demand:4400, intent:0, kw:"饅化", slope:11, quality:"medium"},
+ {rank:12, theme:"眉壓眼/眉下垂/眉尾下垂", demand:2880, intent:470, kw:"眉壓眼", slope:43, quality:"medium"},
+ {rank:13, theme:"提眉/眉下切/訂書針提眉", demand:2250, intent:760, kw:"提眉", slope:34, quality:"medium"},
+ {rank:14, theme:"眉間紋/皺眉紋/川字紋", demand:1850, intent:110, kw:"眉間紋", slope:9, quality:"medium"},
+ {rank:15, theme:"臉部鬆弛/整體下垂", demand:1460, intent:210, kw:"臉部鬆弛", slope:83, quality:"medium"},
+ {rank:16, theme:"維持多久/效果持久度", demand:810, intent:810, kw:"音波拉提效果", slope:11, quality:"medium"},
+ {rank:17, theme:"嘴邊肉/臉頰鬆垮", demand:680, intent:180, kw:"嘴邊肉", slope:-3, quality:"medium"},
+ {rank:18, theme:"眼皮下垂/上眼皮鬆弛", demand:650, intent:190, kw:"眼皮下垂", slope:47, quality:"medium"},
+ {rank:19, theme:"埋線/線雕/8字埋線", demand:570, intent:100, kw:"埋線拉提", slope:30, quality:"medium"},
+ {rank:20, theme:"眼尾下垂/三角眼", demand:310, intent:20, kw:"眼尾下垂", slope:13, quality:"medium"}
+];
+DATA.forEach(d=>{ d.share = d.demand>0 ? d.intent/d.demand : 0; });
+const MAX = Math.max(...DATA.map(d=>d.demand));
+const fmt = n => n.toLocaleString("zh-Hant");
+
+// KPIs
+document.getElementById("kpi-demand").textContent = fmt(DATA.reduce((s,d)=>s+d.demand,0));
+document.getElementById("kpi-intent").textContent = fmt(DATA.reduce((s,d)=>s+d.intent,0));
+document.getElementById("kpi-rising").textContent = DATA.filter(d=>d.slope>=5).length + " 個";
+
+function slopeBadge(s){
+  if(s>=5)  return `<span class="badge up">▲ +${s} 上升</span>`;
+  if(s<=-5) return `<span class="badge down">▼ ${s} 下降</span>`;
+  return `<span class="badge flat">◆ ${s>0?"+"+s:s} 持平</span>`;
+}
+function shareCell(sh){
+  const pct=(sh*100).toFixed(0)+"%";
+  if(sh>=.5)  return `<span class="share s-hi">${pct}　轉換價值高</span>`;
+  if(sh>=.2)  return `<span class="share s-mid">${pct}　教育+FAQ</span>`;
+  if(sh>0)    return `<span class="share s-lo">${pct}　先教育</span>`;
+  return `<span class="share s-lo">0%　需補資料</span>`;
+}
+const qLabel={high:"高",medium:"中"};
+
+function render(rows){
+  const tb=document.querySelector("#ranktable tbody");
+  tb.innerHTML=rows.map(d=>`
+   <tr>
+    <td class="rank">${d.rank}</td>
+    <td class="theme">${d.theme}<span class="kw">追蹤關鍵字：${d.kw}</span></td>
+    <td class="barcell"><span class="num-val">${fmt(d.demand)}</span>
+      <div class="barbg"><div class="barfill demand" style="width:${Math.max(d.demand/MAX*100,1.5)}%"></div></div></td>
+    <td class="barcell"><span class="num-val">${fmt(d.intent)}</span>
+      <div class="barbg"><div class="barfill intent" style="width:${Math.max(d.intent/MAX*100,d.intent>0?1:0)}%"></div></div></td>
+    <td>${shareCell(d.share)}</td>
+    <td>${slopeBadge(d.slope)}</td>
+    <td><span class="badge ${d.quality}">${qLabel[d.quality]}</span></td>
+   </tr>`).join("");
+}
+render(DATA);
+
+// sorting
+let curKey="rank", asc=true;
+document.querySelectorAll("#ranktable th").forEach(th=>{
+  th.addEventListener("click",()=>{
+    const k=th.dataset.k;
+    if(curKey===k){ asc=!asc; } else { curKey=k; asc = (k==="rank"||k==="theme"||k==="quality"); }
+    const sorted=[...DATA].sort((a,b)=>{
+      let va=a[k], vb=b[k];
+      if(typeof va==="string"){ return asc? va.localeCompare(vb,"zh-Hant") : vb.localeCompare(va,"zh-Hant"); }
+      return asc? va-vb : vb-va;
+    });
+    render(sorted);
+    document.querySelectorAll("#ranktable th .arrow").forEach(a=>a.textContent="");
+    th.querySelector(".arrow").textContent = asc?"▲":"▼";
+  });
+});
+</script>
+</body>
+</html>
